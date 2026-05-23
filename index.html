@@ -586,12 +586,16 @@ function getCols(){return CAT_COLORS;}
 function setLang(l){
   lang=l;
   currSym=l==='en'?'$':'R$';
+  save('currSym',currSym);
   document.querySelectorAll('.lbtn').forEach(function(b){b.classList.toggle('on',b.textContent===l.toUpperCase());});
   applyLang();
+  rebuildCatSel();
+  rebuildAccSel();
+  renderBudgetSettings();
   var a=document.querySelector('.screen.on');
   if(a){
     var id=a.id;
-    if(id==='s-month')renderMonth();
+    if(id==='s-month'){renderMonth();if(activeMonthTab==='chart')renderPieChart();}
     else if(id==='s-annual')renderAnnual();
     else if(id==='s-accounts')renderAccounts();
     else if(id==='s-add'){renderRecent();rebuildCatSel();rebuildAccSel();}
@@ -622,6 +626,9 @@ function applyLang(){
   sx('t-currency-title',Lx.currTitle);sx('t-save-curr',Lx.saveCurrBtn);
   sx('t-lock-title',Lx.lockTitle);sx('t-lock-sub',Lx.lockSub);
   sx('t-overview',Lx.overview);sx('t-chart',Lx.chart);sx('t-txs-tab',Lx.txsTab);
+  // update stab buttons text
+  var stabs=document.querySelectorAll('.stab span');
+  if(stabs.length>=3){stabs[0].textContent=Lx.overview;stabs[1].textContent=Lx.chart;stabs[2].textContent=Lx.txsTab;}
   sx('lbl-type',Lx.lblType);sx('lbl-amount',Lx.lblAmount);sx('lbl-desc',Lx.lblDesc);
   sx('lbl-cat',Lx.lblCat);sx('lbl-acc',Lx.lblAcc);sx('lbl-date',Lx.lblDate);
   var fd=document.getElementById('f-desc');if(fd)fd.placeholder=Lx.lblDesc;
@@ -862,9 +869,11 @@ function renderAccounts(){
   var total=accounts.reduce(function(s,a){return s+a.bal;},0);
   var html=accounts.length?accounts.map(function(a,i){
     var ico=ACC_ICONS[a.type]||'ti-wallet';
+    var typeLabels={bank:Lx.optBank,card:Lx.optCard,cash:Lx.optCash,pix:Lx.optPix,invest:Lx.optInvest};
+    var typeLabel=typeLabels[a.type]||a.type;
     return '<div class="acc-row">'+
       '<div class="acc-icon" style="background:rgba(24,95,165,0.1);color:var(--blue)"><i class="ti '+ico+'"></i></div>'+
-      '<div class="acc-name">'+a.name+' <span style="font-size:10px;color:var(--text3)">'+a.type+'</span></div>'+
+      '<div class="acc-name">'+a.name+' <span style="font-size:10px;color:var(--text3)">'+typeLabel+'</span></div>'+
       '<div class="acc-bal '+(a.bal>=0?'':'r')+'">'+fmt(a.bal)+'</div>'+
       '<button class="btn-del" onclick="delAccount('+i+')">×</button>'+
     '</div>';
